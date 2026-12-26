@@ -1,5 +1,19 @@
 # ZoneMinder for Home Assistant
 
+> [!WARNING]
+> **This is a pre-release for testing.** Expect bugs and breaking changes, and don't rely
+> on it for security or alerts yet.
+>
+> New installs currently fail because aiozoneminder isn't available on PyPI
+> ([#30](https://github.com/SteveGilvarry/zm-homeassistant/issues/30)).
+>
+> Most development is on [zm-api](https://github.com/SteveGilvarry/zm-api) (API v3), which
+> needs ZoneMinder 1.39, the development series. ZoneMinder's built-in API v2 also works,
+> with fewer features.
+>
+> ZoneMinder 1.38 is the current stable release. 1.36 is likely to become unsupported soon
+> as the project works toward 1.40.
+
 A Home Assistant integration for [ZoneMinder](https://zoneminder.com/): live cameras,
 recordings you can browse and play, real-time motion, monitor controls and PTZ, all set
 up from the UI.
