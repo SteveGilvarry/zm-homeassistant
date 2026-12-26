@@ -314,6 +314,17 @@ pytest
 ruff check custom_components/zoneminder tests
 ```
 
+### Checking the newest Home Assistant
+
+`pytest` runs on the Home Assistant release its test kit was built for, which can be
+months old. `scripts/smoke_ha.py` starts the official container instead, sets the
+integration up through its form and checks the cameras. It needs Docker and `aiohttp`,
+and CI runs it on the stable release every week and on every pull request:
+
+```bash
+python scripts/smoke_ha.py --image homeassistant/home-assistant:stable
+```
+
 ### Live tests
 
 `tests/live` runs the integration against a real ZoneMinder server instead of

@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   pull_request:
   workflow_dispatch:
+  schedule:
+    # Home Assistant releases monthly, whether or not this repository changes.
+    - cron: "0 6 * * 1"
 
 jobs:
   pytest:
@@ -21,3 +24,17 @@ jobs:
           pip install -r requirements_test.txt pytest-cov
       - name: Run tests
         run: pytest --cov=custom_components/zoneminder --cov-report=term-missing
+
+  newest-home-assistant:
+    name: Newest Home Assistant
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install dependencies
+        run: pip install aiohttp
+      - name: Set the integration up in the stable release
+        run: python scripts/smoke_ha.py --image homeassistant/home-assistant:stable
