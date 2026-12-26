@@ -1,5 +1,16 @@
 # ZoneMinder
 
+> [!WARNING]
+> **This is a pre-release for testing.** Expect bugs and breaking changes, and don't rely
+> on it for security or alerts yet.
+>
+> Most development is on [zm-api](https://github.com/SteveGilvarry/zm-api) (API v3), which
+> needs ZoneMinder 1.39, the development series. ZoneMinder's built-in API v2 also works,
+> with fewer features.
+>
+> ZoneMinder 1.38 is the current stable release. 1.36 is likely to become unsupported soon
+> as the project works toward 1.40.
+
 Live cameras, browsable recordings, real-time motion and monitor controls for
 [ZoneMinder](https://zoneminder.com/), configured entirely from the Home Assistant UI.
 
