@@ -2,8 +2,10 @@
 #   pip install -r requirements_test.txt
 # Home Assistant 2026.10.2
 pytest-homeassistant-custom-component==0.13.373
+# The dependency versions that Home Assistant release was built with. Keep the two in step.
+-c https://raw.githubusercontent.com/home-assistant/core/2026.10.2/homeassistant/package_constraints.txt
 aioresponses>=0.7.6
-# The ZoneMinder client. Until it's on PyPI, install it from a checkout:
+# The ZoneMinder client. To work on both, install it from a checkout:
 #   pip install -e ../aiozoneminder
 aiozoneminder==0.1.0
 pytest-timeout
