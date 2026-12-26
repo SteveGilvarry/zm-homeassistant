@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from aioresponses import CallbackResult, aioresponses
+from homeassistant.components.camera import Camera
 from homeassistant.components.camera.webrtc import WebRTCAnswer, WebRTCError
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -186,3 +187,19 @@ async def test_closing_during_the_offer_ends_the_server_session(
 
     provider.api.async_whep_close.assert_awaited_once_with(LOCATION)
     assert sent == []
+
+
+async def test_whep_camera_is_added_without_the_capabilities_cache(
+    hass: HomeAssistant, config_entry: MockConfigEntry, hass_ws_client, monkeypatch
+) -> None:
+    """Home Assistant 2026.12 has no capabilities cache to invalidate."""
+    monkeypatch.delattr(Camera, "_invalidate_camera_capabilities_cache")
+    with aioresponses(passthrough=["http://127.0.0.1"]) as mocked:
+        mocked.post(_url(r"api/v3/live/\d+/webrtc/whep"), callback=_whep, repeat=True)
+        register_zm_api(mocked)
+        config_entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+
+        assert hass.states.get("camera.driveway") is not None
+        assert "web_rtc" in await _capabilities(hass, hass_ws_client, "camera.driveway")

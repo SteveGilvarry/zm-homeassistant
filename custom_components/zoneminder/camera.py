@@ -195,7 +195,13 @@ class ZoneMinderCamera(ZoneMinderMonitorEntity, Camera):
         ):
             if self._webrtc_provider is not provider:
                 self._webrtc_provider = provider
-                self._invalidate_camera_capabilities_cache()
+                # Home Assistant 2026.12 dropped this cache: the capabilities
+                # are read fresh each time.
+                invalidate = getattr(
+                    self, "_invalidate_camera_capabilities_cache", None
+                )
+                if invalidate is not None:
+                    invalidate()
                 if write_state:
                     self.async_write_ha_state()
             return
