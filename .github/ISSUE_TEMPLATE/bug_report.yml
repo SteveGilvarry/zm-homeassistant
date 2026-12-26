@@ -1,0 +1,64 @@
+name: Bug report
+description: Something doesn't work
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        This is a pre-release, so reports help. Please check the
+        [troubleshooting table](https://github.com/SteveGilvarry/zm-homeassistant#troubleshooting)
+        first.
+  - type: input
+    id: integration
+    attributes:
+      label: Integration version
+      description: Shown in HACS, or in custom_components/zoneminder/manifest.json.
+      placeholder: 0.3.0-beta.1
+    validations:
+      required: true
+  - type: input
+    id: home-assistant
+    attributes:
+      label: Home Assistant version
+      placeholder: 2026.12.2
+    validations:
+      required: true
+  - type: input
+    id: zoneminder
+    attributes:
+      label: ZoneMinder version
+      placeholder: 1.38.6
+    validations:
+      required: true
+  - type: dropdown
+    id: api
+    attributes:
+      label: Which API did you choose?
+      options:
+        - API v3 (zm-api)
+        - API v2 (built into ZoneMinder)
+        - I couldn't get that far
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the steps, if you can make it happen again.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log lines
+      description: >-
+        From Settings > System > Logs, anything mentioning zoneminder. Remove
+        passwords and addresses you don't want public.
+      render: text
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >-
+        On the integration's page, choose Download diagnostics and drag the file
+        here. Passwords and tokens are stripped out, but have a look before you post it.

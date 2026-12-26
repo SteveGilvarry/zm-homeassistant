@@ -220,8 +220,26 @@ blocks:
 
 Once the import works, Home Assistant asks you to remove the YAML. If ZoneMinder can't
 be reached at that start, it says so instead and tries again at the next restart.
-`zoneminder.set_run_state` still accepts core's `id` (the YAML host), so existing
-automations keep working. Switch to API v3 later with **Reconfigure**.
+`zoneminder.set_run_state` still accepts core's `id` (the YAML host), so automations that
+call it keep working. Switch to API v3 later with **Reconfigure**.
+
+**Most entity ids change, and only cameras keep theirs.** Automations, scripts and
+dashboards that use an old id stop working without an error, and history starts again
+under the new id. Search for the old ids and replace them:
+
+| Core integration                | This integration                             |
+| ------------------------------- | -------------------------------------------- |
+| `camera.<camera>`               | The same                                     |
+| `sensor.<camera>_status`        | `sensor.<camera>_mode`                       |
+| `sensor.<camera>_events`        | `sensor.<camera>_total_events`               |
+| `sensor.<camera>_events_last_hour`, `_day`, `_week`, `_month` | `sensor.<camera>_events_past_hour`, `_day`, `_week`, `_month` |
+| `switch.<camera>_state`         | `switch.<camera>_<command_on>`, such as `switch.driveway_modect` |
+| `binary_sensor.<host>`          | `binary_sensor.zoneminder_<url>_running`     |
+| `sensor.run_state`              | `select.zoneminder_<url>_run_state`, if there is more than one run state |
+
+`<url>` is the server's address with everything but letters and digits turned into
+underscores, such as `http_192_168_1_10_zm`. Core's ids can't be carried over like
+ha-zoneminder's, because Home Assistant never registered them.
 
 ZoneMinder's event counts are rolling: "past day" is the last 24 hours, not since
 midnight. They include archived events unless **Count archived events** is off; setups
