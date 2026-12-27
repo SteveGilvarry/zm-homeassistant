@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from aiozoneminder import Monitor
 from homeassistant.const import CONF_HOST
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -37,16 +39,19 @@ def _web_url(entry: ZoneMinderConfigEntry) -> str | None:
     return str(url).rstrip("/") if url else None
 
 
-def server_device_info(entry: ZoneMinderConfigEntry, version: str) -> DeviceInfo:
-    """Return device info for the ZoneMinder server itself."""
-    return DeviceInfo(
-        identifiers={(DOMAIN, server_device_id(entry))},
-        name=entry.title,
-        manufacturer="ZoneMinder",
-        model="ZoneMinder server",
-        sw_version=version,
-        configuration_url=_web_url(entry) or entry.data.get(CONF_HOST),
-    )
+def server_device_fields(entry: ZoneMinderConfigEntry, version: str) -> dict[str, Any]:
+    """Return the device info fields for the ZoneMinder server itself.
+
+    A plain dict, because HA 2026.12 deprecated unpacking a DeviceInfo.
+    """
+    return {
+        "identifiers": {(DOMAIN, server_device_id(entry))},
+        "name": entry.title,
+        "manufacturer": "ZoneMinder",
+        "model": "ZoneMinder server",
+        "sw_version": version,
+        "configuration_url": _web_url(entry) or entry.data.get(CONF_HOST),
+    }
 
 
 class ZoneMinderEntity(CoordinatorEntity[ZoneMinderDataUpdateCoordinator]):
@@ -76,8 +81,8 @@ class ZoneMinderServerEntity(ZoneMinderEntity):
         """Initialize the entity."""
         super().__init__(coordinator, entry)
         self._attr_unique_id = f"{entry.entry_id}_server_{key}"
-        self._attr_device_info = server_device_info(
-            entry, coordinator.data.server.version
+        self._attr_device_info = DeviceInfo(
+            **server_device_fields(entry, coordinator.data.server.version)
         )
 
 
@@ -96,6 +101,12 @@ class ZoneMinderMonitorEntity(ZoneMinderEntity):
         self._monitor_id = monitor.id
         self._attr_unique_id = f"{entry.entry_id}_{monitor.id}_{key}"
 
+        link: dict[str, Any] = {}
+        if not _LINK_BY_ID:
+            link["via_device"] = (DOMAIN, server_device_id(entry))
+        elif entry.runtime_data.server_device_id is not None:
+            link["via_device_id"] = entry.runtime_data.server_device_id
+
         web_url = _web_url(entry)
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, monitor_device_id(entry, monitor.id))},
@@ -107,14 +118,8 @@ class ZoneMinderMonitorEntity(ZoneMinderEntity):
                 if web_url
                 else None
             ),
+            **link,
         )
-        if _LINK_BY_ID:
-            if entry.runtime_data.server_device_id is not None:
-                self._attr_device_info["via_device_id"] = (
-                    entry.runtime_data.server_device_id
-                )
-        else:
-            self._attr_device_info["via_device"] = (DOMAIN, server_device_id(entry))
 
     @property
     def monitor_id(self) -> int:

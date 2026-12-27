@@ -37,7 +37,7 @@ from .const import (
 )
 from .coordinator import ZoneMinderDataUpdateCoordinator
 from .data import ZoneMinderConfigEntry, ZoneMinderRuntimeData
-from .entity import monitor_device_id, server_device_id, server_device_info
+from .entity import monitor_device_id, server_device_fields, server_device_id
 from .event_watcher import ZoneMinderEventWatcher
 from .frontend import async_register_card
 from .http import async_register_proxy, generate_proxy_secret
@@ -136,7 +136,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ZoneMinderConfigEntry) -
         dr.async_get(hass)
         .async_get_or_create(
             config_entry_id=entry.entry_id,
-            **server_device_info(entry, coordinator.data.server.version),
+            **server_device_fields(entry, coordinator.data.server.version),
         )
         .id
     )

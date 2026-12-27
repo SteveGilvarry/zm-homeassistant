@@ -5,7 +5,8 @@ The pytest suite runs on the Home Assistant release its test kit was built
 for, which can be months behind. This runs any release: it starts the official
 container, adds the integration through its own setup form (so Home Assistant
 installs aiozoneminder from PyPI, as it does for users), then checks that every
-camera is there and that the integration logged no errors.
+camera is there and that the integration logged no errors and used nothing Home
+Assistant has deprecated.
 
     pip install aiohttp
     python scripts/smoke_ha.py --image homeassistant/home-assistant:stable
@@ -296,7 +297,8 @@ async def run(args: argparse.Namespace) -> int:
         problems += [
             f"logged: {line}"
             for line in logs.splitlines()
-            if " ERROR " in line and "zoneminder" in line.lower()
+            if (" ERROR " in line and "zoneminder" in line.lower())
+            or "Detected that custom integration 'zoneminder'" in line
         ]
     finally:
         docker("rm", "-f", "-v", container)
